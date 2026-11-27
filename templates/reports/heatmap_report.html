@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Risk heatmap report{% endblock %}
+{% block page_title %}Risk heatmap report{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><i class="bi bi-grid-3x3 text-primary"></i> 5×5 residual risk matrix — {{ open_count }} open risks</div>
+  <div class="card-body">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <table class="heatmap">
+          <thead>
+            <tr>
+              <th class="axis-label" rowspan="5" style="min-width:1.4rem;">Likelihood</th>
+              {% for col in heatmap.0 %}<th>Impact {{ col.impact }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in heatmap %}
+            <tr>
+              {% for cell in row %}
+              <td class="p-0">
+                <a class="heat-cell r-{{ cell.rating|lower }} {% if not cell.count %}r-empty{% endif %}"
+                   href="{% url 'risks:list' %}?residual_likelihood={{ cell.likelihood }}&residual_impact={{ cell.impact }}">
+                  <span class="cell-count">{{ cell.count }}</span>
+                  <span class="cell-score">{{ cell.score }} · {{ cell.rating }}</span>
+                </a>
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="text-muted text-sm text-center mt-3 mb-0">
+      Counts show open risks at each residual likelihood/impact combination. Click a cell to open the filtered register.
+    </p>
+  </div>
+</div>
+{% endblock %}

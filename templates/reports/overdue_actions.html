@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Overdue remediation actions{% endblock %}
+{% block page_title %}Overdue remediation actions{% endblock %}
+
+{% block content %}
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Action</th><th>Risk</th><th>Owner</th><th>Priority</th><th>Status</th><th>Due date</th><th>Progress</th></tr></thead>
+      <tbody>
+        {% for action in actions %}
+        <tr style="background:#fff7f7;">
+          <td><span class="text-sm fw-semibold d-block">{{ action.description|truncatechars:60 }}</span>
+              <small class="text-muted">{{ action.action_id }}</small></td>
+          <td class="text-sm"><a href="{% url 'risks:detail' action.risk.pk %}">{{ action.risk.risk_id }}</a></td>
+          <td class="text-sm">{{ action.owner.get_username }}</td>
+          <td><span class="chip">{{ action.priority }}</span></td>
+          <td><span class="chip">{{ action.status }}</span></td>
+          <td class="text-sm text-nowrap">{{ action.due_date|date:"d M Y" }} <span class="overdue-chip">Overdue</span></td>
+          <td style="min-width:86px"><div class="progress"><div class="progress-bar bg-danger" style="width:{{ action.progress }}%"></div></div>
+              <small class="text-muted">{{ action.progress }}%</small></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-state"><i class="bi bi-check2-circle"></i>No overdue remediation actions</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

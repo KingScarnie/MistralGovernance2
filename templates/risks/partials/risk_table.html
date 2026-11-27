@@ -1,0 +1,74 @@
+{% load app_extras %}
+<div id="riskTable" class="card table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          {% querystring request sort='risk_id' as qs1 %}
+          <th><a class="sort-link" href="?{{ qs1 }}">Risk ID {% if sort == 'risk_id' %}<i class="bi bi-caret-{{ dir|yesno:'down,up' }}-fill"></i>{% endif %}</a></th>
+          {% querystring request sort='title' as qs2 %}
+          <th><a class="sort-link" href="?{{ qs2 }}">Title {% if sort == 'title' %}<i class="bi bi-caret-{{ dir|yesno:'down,up' }}-fill"></i>{% endif %}</a></th>
+          {% querystring request sort='category' as qs3 %}
+          <th><a class="sort-link" href="?{{ qs3 }}">Category {% if sort == 'category' %}<i class="bi bi-caret-{{ dir|yesno:'down,up' }}-fill"></i>{% endif %}</a></th>
+          {% querystring request sort='inherent' dir='desc' as qs4 %}
+          <th class="text-center"><a class="sort-link" href="?{{ qs4 }}">Inherent {% if sort == 'inherent' %}<i class="bi bi-caret-{{ dir|yesno:'down,up' }}-fill"></i>{% endif %}</a></th>
+          {% querystring request sort='residual' dir='desc' as qs5 %}
+          <th class="text-center"><a class="sort-link" href="?{{ qs5 }}">Residual {% if sort == 'residual' %}<i class="bi bi-caret-{{ dir|yesno:'down,up' }}-fill"></i>{% endif %}</a></th>
+          {% querystring request sort='status' as qs6 %}
+          <th><a class="sort-link" href="?{{ qs6 }}">Status {% if sort == 'status' %}<i class="bi bi-caret-{{ dir|yesno:'down,up' }}-fill"></i>{% endif %}</a></th>
+          <th>Owner</th>
+          {% querystring request sort='review' as qs7 %}
+          <th><a class="sort-link" href="?{{ qs7 }}">Next review {% if sort == 'review' %}<i class="bi bi-caret-{{ dir|yesno:'down,up' }}-fill"></i>{% endif %}</a></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for risk in risks %}
+        <tr>
+          <td class="fw-semibold">{{ risk.risk_id }}</td>
+          <td>
+            <a href="{% url 'risks:detail' risk.pk %}">{{ risk.title|truncatechars:60 }}</a>
+            {% if risk.regulatory_relevance %}<span class="chip ms-1"><i class="bi bi-bank"></i>Regulatory</span>{% endif %}
+          </td>
+          <td class="text-sm">{{ risk.category.name }}</td>
+          <td class="text-center"><span class="{{ risk.inherent_rating|badge_class }}">{{ risk.inherent_score }}</span></td>
+          <td class="text-center"><span class="{{ risk.residual_rating|badge_class }}">{{ risk.residual_score }}</span></td>
+          <td><span class="{{ risk.status|status_class }}">{{ risk.status }}</span></td>
+          <td class="text-sm">{{ risk.owner.get_username }}</td>
+          <td class="text-sm">
+            {% if risk.next_review_date %}
+              {{ risk.next_review_date|date:"d M Y" }}
+              {% if risk.needs_review %}<span class="overdue-chip">Due</span>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'risks:edit' risk.pk %}" title="Edit"><i class="bi bi-pencil"></i></a>
+            {% if user.is_administrator %}
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'risks:delete' risk.pk %}" title="Delete"><i class="bi bi-trash"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="empty-state"><i class="bi bi-inbox"></i>No risks match the current filters</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="card-body d-flex align-items-center py-2 border-top">
+    <span class="text-muted text-sm me-auto">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <ul class="pagination pagination-sm mb-0">
+      {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?{% querystring request page=page_obj.previous_page_number %}">Previous</a></li>
+      {% else %}
+      <li class="page-item disabled"><span class="page-link">Previous</span></li>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?{% querystring request page=page_obj.next_page_number %}">Next</a></li>
+      {% else %}
+      <li class="page-item disabled"><span class="page-link">Next</span></li>
+      {% endif %}
+    </ul>
+  </div>
+  {% endif %}
+</div>

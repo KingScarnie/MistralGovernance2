@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Users &amp; Roles{% endblock %}
+{% block page_title %}Users &amp; Roles{% endblock %}
+
+{% block content %}
+<div class="d-flex mb-3">
+  <div class="ms-auto">
+    <a class="btn btn-primary btn-sm" href="{% url 'settings:user_create' %}"><i class="bi bi-person-plus me-1"></i>New user</a>
+  </div>
+</div>
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><span class="avatar me-2" style="width:30px;height:30px;font-size:.7rem;">{{ u.get_username|slice:":2"|upper }}</span>{{ u.get_full_name|default:u.get_username }}</td>
+          <td class="text-sm text-muted">{{ u.email|default:"—" }}</td>
+          <td>
+            <form method="post" action="{% url 'settings:user_role' u.pk %}" data-auto-submit>
+              {% csrf_token %}
+              <select name="role" class="form-select form-select-sm" style="width:auto;">
+                <option value="standard" {% if u.role == 'standard' %}selected{% endif %}>Standard user</option>
+                <option value="administrator" {% if u.role == 'administrator' %}selected{% endif %}>Administrator</option>
+              </select>
+            </form>
+          </td>
+          <td>{% if u.is_active %}<span class="badge-status status-closed">Active</span>{% else %}<span class="badge-status">Disabled</span>{% endif %}</td>
+          <td class="text-sm text-muted">{{ u.last_login|date:"d M Y H:i"|default:"Never" }}</td>
+          <td class="text-end">
+            <form method="post" action="{% url 'settings:user_toggle' u.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-secondary" type="submit" {% if u == user %}disabled{% endif %}>
+                {{ u.is_active|yesno:"Disable,Enable" }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

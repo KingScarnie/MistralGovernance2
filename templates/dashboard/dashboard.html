@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% load static %}
+{% load app_extras %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-4 col-xxl-2">
+    <a class="kpi-card tone-navy" href="{% url 'risks:list' %}">
+      <span class="kpi-icon"><i class="bi bi-exclamation-triangle"></i></span>
+      <div><div class="kpi-value">{{ kpis.total }}</div><div class="kpi-label">Total risks</div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-xxl-2">
+    <a class="kpi-card tone-critical" href="{% url 'risks:list' %}?rating=Critical">
+      <span class="kpi-icon"><i class="bi bi-fire"></i></span>
+      <div><div class="kpi-value">{{ kpis.critical }}</div><div class="kpi-label">Critical risks</div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-xxl-2">
+    <a class="kpi-card tone-high" href="{% url 'risks:list' %}?rating=High">
+      <span class="kpi-icon"><i class="bi bi-exclamation-octagon"></i></span>
+      <div><div class="kpi-value">{{ kpis.high }}</div><div class="kpi-label">High risks</div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-xxl-2">
+    <a class="kpi-card tone-info" href="{% url 'risks:list' %}?treatment=Mitigate">
+      <span class="kpi-icon"><i class="bi bi-tools"></i></span>
+      <div><div class="kpi-value">{{ kpis.treatment }}</div><div class="kpi-label">Under treatment</div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-xxl-2">
+    <a class="kpi-card tone-warn" href="{% url 'reports:overdue_actions' %}">
+      <span class="kpi-icon"><i class="bi bi-alarm"></i></span>
+      <div><div class="kpi-value">{{ kpis.overdue_actions }}</div><div class="kpi-label">Overdue actions</div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-xxl-2">
+    <a class="kpi-card tone-success" href="{% url 'risks:list' %}?sort=review&dir=asc">
+      <span class="kpi-icon"><i class="bi bi-eye"></i></span>
+      <div><div class="kpi-value">{{ kpis.awaiting_review }}</div><div class="kpi-label">Awaiting review</div></div>
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-xl-7">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="bi bi-grid-3x3 text-primary"></i> Residual risk heatmap
+        <span class="card-tools text-muted text-sm">Likelihood × Impact · click a cell to filter the register</span>
+      </div>
+      <div class="card-body overflow-auto">
+        <table class="heatmap">
+          <thead>
+            <tr>
+              <th class="axis-label" rowspan="5" style="min-width:1.4rem;">Likelihood</th>
+              {% for col in heatmap.0 %}<th>Impact {{ col.impact }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in heatmap %}
+            <tr>
+              {% for cell in row %}
+              <td class="p-0">
+                <a class="heat-cell r-{{ cell.rating|lower }} {% if not cell.count %}r-empty{% endif %}"
+                   href="{% url 'risks:list' %}?residual_likelihood={{ cell.likelihood }}&residual_impact={{ cell.impact }}"
+                   title="Score {{ cell.score }} — {{ cell.rating }}">
+                  <span class="cell-count">{{ cell.count }}</span>
+                  <span class="cell-score">{{ cell.rating }}</span>
+                </a>
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="d-flex gap-3 justify-content-center mt-2 text-sm text-muted">
+          <span><span class="chip" style="background:#ddf3e4;color:#15803d;">Low</span></span>
+          <span><span class="chip" style="background:#fdf1dc;color:#a16207;">Medium</span></span>
+          <span><span class="chip" style="background:#fdecd9;color:#b4530a;">High</span></span>
+          <span><span class="chip" style="background:#fde8e8;color:#b91c1c;">Critical</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-xl-5">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-bar-chart text-primary"></i> Inherent vs residual risk</div>
+      <div class="card-body chart-box">
+        <canvas id="comparisonChart" height="230"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-lg-5">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-pie-chart text-primary"></i> Open risks by category</div>
+      <div class="card-body chart-box">
+        <canvas id="categoryChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="bi bi-list-check text-primary"></i> Open remediation actions
+        <span class="card-tools"><a class="btn btn-sm btn-outline-primary" href="{% url 'actions:list' %}">View all</a></span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Action</th><th>Risk</th><th>Owner</th><th>Due</th><th>Progress</th></tr></thead>
+          <tbody>
+            {% for action in open_actions %}
+            <tr>
+              <td>
+                <span class="d-block text-sm fw-semibold">{{ action.description|truncatechars:44 }}</span>
+                <small class="text-muted">{{ action.action_id }} · {{ action.get_priority_display }}</small>
+              </td>
+              <td><a href="{% url 'risks:detail' action.risk.pk %}">{{ action.risk.risk_id }}</a></td>
+              <td class="text-sm">{{ action.owner.get_username }}</td>
+              <td class="text-sm">
+                {{ action.due_date|date:"d M Y" }}
+                {% if action.is_overdue %}<span class="overdue-chip">Overdue</span>{% endif %}
+              </td>
+              <td style="min-width:90px;">
+                <div class="progress"><div class="progress-bar {{ action.is_overdue|yesno:'bg-danger,bg-primary' }}" style="width:{{ action.progress }}%"></div></div>
+                <small class="text-muted">{{ action.progress }}%</small>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="empty-state"><i class="bi bi-check2-circle"></i>No open remediation actions</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-clock-history text-primary"></i> Recently updated risks</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Risk</th><th>Category</th><th>Residual</th><th>Updated</th></tr></thead>
+          <tbody>
+            {% for risk in recent_risks %}
+            <tr>
+              <td><a href="{% url 'risks:detail' risk.pk %}">{{ risk.risk_id }}</a>
+                  <span class="d-block text-sm text-muted">{{ risk.title|truncatechars:40 }}</span></td>
+              <td class="text-sm">{{ risk.category.name }}</td>
+              <td><span class="{{ risk.residual_rating|badge_class }}">{{ risk.residual_rating }} {{ risk.residual_score }}</span></td>
+              <td class="text-sm text-muted">{{ risk.updated_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="empty-state"><i class="bi bi-inbox"></i>No risks recorded yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-calendar-check text-primary"></i> Reviews due in the next 30 days</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Risk</th><th>Owner</th><th>Review due</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for risk in upcoming_reviews %}
+            <tr>
+              <td><a href="{% url 'risks:detail' risk.pk %}">{{ risk.risk_id }}</a>
+                  <span class="d-block text-sm text-muted">{{ risk.title|truncatechars:40 }}</span></td>
+              <td class="text-sm">{{ risk.owner.get_username }}</td>
+              <td class="text-sm">{{ risk.next_review_date|date:"d M Y" }}</td>
+              <td><span class="{{ risk.status|status_class }}">{{ risk.status }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="empty-state"><i class="bi bi-check2-circle"></i>No reviews scheduled in the next 30 days</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.color = "#64748b";
+  Chart.defaults.borderColor = "#e4e9f0";
+
+  new Chart(document.getElementById("comparisonChart"), {
+    type: "bar",
+    data: {
+      labels: {{ comparison.labels|safe_json }},
+      datasets: [
+        { label: "Inherent", data: {{ comparison.inherent|safe_json }}, backgroundColor: "#94a3b8", borderRadius: 5 },
+        { label: "Residual", data: {{ comparison.residual|safe_json }}, backgroundColor: "#2563eb", borderRadius: 5 },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, usePointStyle: true } } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+    },
+  });
+
+  new Chart(document.getElementById("categoryChart"), {
+    type: "doughnut",
+    data: {
+      labels: {{ category_labels|safe_json }},
+      datasets: [{ data: {{ category_values|safe_json }}, backgroundColor: {{ category_colors|safe_json }}, borderWidth: 2, borderColor: "#fff" }],
+    },
+    options: {
+      responsive: true,
+      cutout: "62%",
+      plugins: { legend: { position: "right", labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } } },
+    },
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load app_extras %}
+
+{% block title %}Critical &amp; high risks{% endblock %}
+{% block page_title %}Critical &amp; high risks{% endblock %}
+
+{% block content %}
+<div class="d-flex mb-3">
+  <div class="text-muted text-sm me-auto">{{ risks|length }} open risks rated High or Critical</div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:critical_high_csv' %}">CSV</a>
+  <a class="btn btn-outline-secondary btn-sm ms-1" href="{% url 'reports:critical_high_xlsx' %}">Excel</a>
+</div>
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Owner</th><th class="text-center">Residual</th><th>Treatment</th><th>Next review</th></tr></thead>
+      <tbody>
+        {% for risk in risks %}
+        <tr>
+          <td class="fw-semibold">{{ risk.risk_id }}</td>
+          <td><a href="{% url 'risks:detail' risk.pk %}">{{ risk.title|truncatechars:60 }}</a></td>
+          <td class="text-sm">{{ risk.category.name }}</td>
+          <td class="text-sm">{{ risk.owner.get_username }}</td>
+          <td class="text-center"><span class="{{ risk.residual_rating|badge_class }}">{{ risk.residual_score }}</span></td>
+          <td><span class="chip">{{ risk.treatment }}</span></td>
+          <td class="text-sm">{{ risk.next_review_date|date:"d M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-state"><i class="bi bi-check2-circle"></i>No high or critical open risks</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

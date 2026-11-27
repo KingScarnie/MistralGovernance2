@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}New user{% endblock %}
+{% block page_title %}Create user{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        {% if errors %}<div class="alert alert-danger">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            <div class="col-md-6"><label class="form-label">Username</label><input class="form-control" name="username" required></div>
+            <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email"></div>
+            <div class="col-md-6"><label class="form-label">First name</label><input class="form-control" name="first_name"></div>
+            <div class="col-md-6"><label class="form-label">Last name</label><input class="form-control" name="last_name"></div>
+            <div class="col-md-6"><label class="form-label">Role</label>
+              <select class="form-select" name="role">
+                <option value="standard">Standard user</option>
+                <option value="administrator">Administrator</option>
+              </select></div>
+            <div class="col-md-6"><label class="form-label">Password</label><input class="form-control" type="password" name="password" required></div>
+          </div>
+          <p class="text-muted text-sm">Minimum 10 characters; cannot be all numeric or too similar to the username.</p>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Create user</button>
+            <a class="btn btn-outline-secondary" href="{% url 'settings:user_list' %}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

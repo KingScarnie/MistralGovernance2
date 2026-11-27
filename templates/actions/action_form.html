@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-lg-6">{{ form.risk.label_tag }}{{ form.risk }}{{ form.risk.errors }}</div>
+            <div class="col-12 col-lg-6">{{ form.owner.label_tag }}{{ form.owner }}{{ form.owner.errors }}</div>
+            <div class="col-12">{{ form.description.label_tag }}{{ form.description }}{{ form.description.errors }}</div>
+            <div class="col-6 col-lg-3">{{ form.priority.label_tag }}{{ form.priority }}{{ form.priority.errors }}</div>
+            <div class="col-6 col-lg-3">{{ form.status.label_tag }}{{ form.status }}{{ form.status.errors }}</div>
+            <div class="col-6 col-lg-3">{{ form.progress.label_tag }}{{ form.progress }}{{ form.progress.errors }}</div>
+            <div class="col-6 col-lg-3"></div>
+            <div class="col-6 col-lg-3">{{ form.start_date.label_tag }}{{ form.start_date }}{{ form.start_date.errors }}</div>
+            <div class="col-6 col-lg-3">{{ form.due_date.label_tag }}{{ form.due_date }}{{ form.due_date.errors }}</div>
+            <div class="col-6 col-lg-3">{{ form.completion_date.label_tag }}{{ form.completion_date }}{{ form.completion_date.errors }}</div>
+            <div class="col-12">{{ form.comments.label_tag }}{{ form.comments }}{{ form.comments.errors }}</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Save action</button>
+            <a class="btn btn-outline-secondary" href="{% url 'actions:list' %}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

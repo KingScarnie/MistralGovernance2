@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+      <fieldset>
+        <legend class="fieldset-legend">Identification</legend>
+        <div class="row g-3">
+          <div class="col-12 col-lg-6">{{ form.title.label_tag }}{{ form.title }}{{ form.title.errors }}</div>
+          <div class="col-6 col-lg-3">{{ form.date_identified.label_tag }}{{ form.date_identified }}{{ form.date_identified.errors }}</div>
+          <div class="col-6 col-lg-3">{{ form.identified_by.label_tag }}{{ form.identified_by }}{{ form.identified_by.errors }}</div>
+          <div class="col-12"><label class="form-label">Description</label>{{ form.description }}{{ form.description.errors }}</div>
+          <div class="col-12 col-lg-6">{{ form.category.label_tag }}{{ form.category }}{{ form.category.errors }}</div>
+          <div class="col-12 col-lg-6">{{ form.subcategory.label_tag }}{{ form.subcategory }}{{ form.subcategory.errors }}</div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="fieldset-legend">Assessment</legend>
+        <div class="row g-3">
+          <div class="col-6 col-lg-3">{{ form.likelihood.label_tag }}{{ form.likelihood }}{{ form.likelihood.errors }}</div>
+          <div class="col-6 col-lg-3">{{ form.impact.label_tag }}{{ form.impact }}{{ form.impact.errors }}</div>
+          <div class="col-12 col-lg-6">{{ form.existing_controls.label_tag }}{{ form.existing_controls }}{{ form.existing_controls.errors }}</div>
+          <div class="col-6 col-lg-3">{{ form.residual_likelihood.label_tag }}{{ form.residual_likelihood }}{{ form.residual_likelihood.errors }}</div>
+          <div class="col-6 col-lg-3">{{ form.residual_impact.label_tag }}{{ form.residual_impact }}{{ form.residual_impact.errors }}</div>
+          <div class="col-12 text-sm text-muted">
+            <i class="bi bi-info-circle me-1"></i>Risk score = likelihood × impact (1–25). Ratings (Low / Medium / High / Critical)
+            are calculated automatically using the thresholds configured under
+            <a href="{% url 'settings:settings' %}">Settings</a>. Leave the residual values blank to mirror the inherent assessment.
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="fieldset-legend">Management</legend>
+        <div class="row g-3">
+          <div class="col-12 col-lg-4">{{ form.owner.label_tag }}{{ form.owner }}{{ form.owner.errors }}</div>
+          <div class="col-12 col-lg-4">{{ form.action_owner.label_tag }}{{ form.action_owner }}{{ form.action_owner.errors }}</div>
+          <div class="col-12 col-lg-4">{{ form.treatment.label_tag }}{{ form.treatment }}{{ form.treatment.errors }}</div>
+          <div class="col-6 col-lg-3">{{ form.status.label_tag }}{{ form.status }}{{ form.status.errors }}</div>
+          <div class="col-6 col-lg-3">{{ form.review_frequency.label_tag }}{{ form.review_frequency }}{{ form.review_frequency.errors }}</div>
+          <div class="col-6 col-lg-3">{{ form.target_resolution_date.label_tag }}{{ form.target_resolution_date }}{{ form.target_resolution_date.errors }}</div>
+          <div class="col-6 col-lg-3">{{ form.next_review_date.label_tag }}{{ form.next_review_date }}{{ form.next_review_date.errors }}</div>
+          <div class="col-12">{{ form.business_impact.label_tag }}{{ form.business_impact }}{{ form.business_impact.errors }}</div>
+          <div class="col-12">{{ form.comments.label_tag }}{{ form.comments }}{{ form.comments.errors }}</div>
+          <div class="col-12">
+            <div class="form-check">
+              {{ form.regulatory_relevance }}
+              <label class="form-check-label" for="{{ form.regulatory_relevance.id_for_label }}">{{ form.regulatory_relevance.label }}</label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="fieldset-legend">Linked controls &amp; assets</legend>
+        <div class="row g-3">
+          <div class="col-12 col-lg-6">{{ form.controls.label_tag }}{{ form.controls }}{{ form.controls.errors }}</div>
+          <div class="col-12 col-lg-6">{{ form.assets.label_tag }}{{ form.assets }}{{ form.assets.errors }}</div>
+        </div>
+      </fieldset>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>{{ title }}</button>
+        <a class="btn btn-outline-secondary" href="{% if object %}{% url 'risks:detail' object.pk %}{% else %}{% url 'risks:list' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load app_extras %}
+
+{% block title %}Executive risk summary{% endblock %}
+{% block page_title %}Executive risk summary{% endblock %}
+
+{% block content %}
+<div class="d-flex mb-3">
+  <div class="ms-auto">
+    <a class="btn btn-primary btn-sm" href="{% url 'reports:exec_summary_pdf' %}"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-2"><div class="kpi-card tone-navy"><span class="kpi-icon"><i class="bi bi-exclamation-triangle"></i></span><div><div class="kpi-value">{{ kpis.open }}</div><div class="kpi-label">Open risks</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi-card tone-critical"><span class="kpi-icon"><i class="bi bi-fire"></i></span><div><div class="kpi-value">{{ kpis.critical }}</div><div class="kpi-label">Critical</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi-card tone-high"><span class="kpi-icon"><i class="bi bi-exclamation-octagon"></i></span><div><div class="kpi-value">{{ kpis.high }}</div><div class="kpi-label">High</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi-card tone-info"><span class="kpi-icon"><i class="bi bi-dash-circle"></i></span><div><div class="kpi-value">{{ kpis.medium }}</div><div class="kpi-label">Medium</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi-card tone-success"><span class="kpi-icon"><i class="bi bi-check2-circle"></i></span><div><div class="kpi-value">{{ kpis.low }}</div><div class="kpi-label">Low</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi-card tone-warn"><span class="kpi-icon"><i class="bi bi-alarm"></i></span><div><div class="kpi-value">{{ kpis.overdue }}</div><div class="kpi-label">Overdue actions</div></div></div></div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-fire text-primary"></i> Top residual risks (High &amp; Critical)</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Owner</th><th class="text-center">Score</th><th>Rating</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for risk in top_risks %}
+        <tr>
+          <td class="fw-semibold">{{ risk.risk_id }}</td>
+          <td><a href="{% url 'risks:detail' risk.pk %}">{{ risk.title|truncatechars:56 }}</a></td>
+          <td class="text-sm">{{ risk.category.name }}</td>
+          <td class="text-sm">{{ risk.owner.get_username }}</td>
+          <td class="text-center fw-semibold">{{ risk.residual_score }}</td>
+          <td><span class="{{ risk.residual_rating|badge_class }}">{{ risk.residual_rating }}</span></td>
+          <td><span class="{{ risk.status|status_class }}">{{ risk.status }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-state"><i class="bi bi-check2-circle"></i>No high or critical open risks</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-alarm text-primary"></i> Overdue remediation actions</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Action</th><th>Risk</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for action in overdue %}
+        <tr>
+          <td class="text-sm">{{ action.action_id }} — {{ action.description|truncatechars:60 }}</td>
+          <td class="text-sm"><a href="{% url 'risks:detail' action.risk.pk %}">{{ action.risk.risk_id }}</a></td>
+          <td class="text-sm">{{ action.owner.get_username }}</td>
+          <td class="text-sm">{{ action.due_date|date:"d M Y" }} <span class="overdue-chip">Overdue</span></td>
+          <td><span class="{{ action.status|status_class }}">{{ action.status }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty-state"><i class="bi bi-check2-circle"></i>No overdue actions</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

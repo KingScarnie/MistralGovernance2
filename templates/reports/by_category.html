@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Risks by category{% endblock %}
+{% block page_title %}Risks by category{% endblock %}
+
+{% block content %}
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Category</th><th class="text-center">Open risks</th><th class="text-center">Critical</th><th class="text-center">High</th><th class="text-center">Medium</th><th class="text-center">Low</th><th class="text-center">Overdue actions</th></tr></thead>
+      <tbody>
+        {% for stat in stats %}
+        <tr>
+          <td class="fw-semibold">{{ stat.category__name }}</td>
+          <td class="text-center">{{ stat.total }}</td>
+          <td class="text-center">{{ stat.critical }}</td>
+          <td class="text-center">{{ stat.high }}</td>
+          <td class="text-center">{{ stat.medium }}</td>
+          <td class="text-center">{{ stat.low }}</td>
+          <td class="text-center">{{ stat.overdue }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-state"><i class="bi bi-inbox"></i>No open risks</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

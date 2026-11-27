@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Risk Categories{% endblock %}
+{% block page_title %}Risk Categories{% endblock %}
+
+{% block content %}
+<div class="d-flex mb-3">
+  <div class="ms-auto">
+    <a class="btn btn-primary btn-sm" href="{% url 'core:category_create' %}"><i class="bi bi-plus-lg me-1"></i>New category</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for category in categories %}
+  <div class="col-12 col-md-6 col-xxl-4">
+    <div class="card h-100 {% if not category.is_active %}opacity-75{% endif %}">
+      <div class="card-header">
+        <span class="badge-rating" style="background:{{ category.colour }}">&nbsp;</span>
+        {{ category.name }}
+        <span class="card-tools">
+          {% if category.is_active %}
+          <span class="badge-status status-closed">Active</span>
+          {% else %}
+          <span class="badge-status">Inactive</span>
+          {% endif %}
+        </span>
+      </div>
+      <div class="card-body">
+        <p class="text-muted text-sm mb-2">{{ category.description|default:"No description" }}</p>
+        <div class="mb-2">
+          <span class="chip me-1"><i class="bi bi-exclamation-triangle"></i>{{ category.risk_count }} risk{{ category.risk_count|pluralize }}</span>
+          <span class="chip"><i class="bi bi-tags"></i>{{ category.sub_count }} subcategor{{ category.sub_count|yesno:"ies,y" }}</span>
+        </div>
+        {% for sub in category.subcategories.all %}
+        <span class="chip mb-1">{{ sub.name }}</span>
+        {% endfor %}
+      </div>
+      <div class="card-footer bg-white d-flex gap-2 py-2">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:category_edit' category.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <form method="post" action="{% url 'core:category_toggle' category.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-secondary" type="submit">{{ category.is_active|yesno:"Deactivate,Activate" }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="card"><div class="empty-state"><i class="bi bi-diagram-3"></i>No categories configured</div></div></div>
+  {% endfor %}
+</div>
+
+<div class="card mt-4">
+  <div class="card-header"><i class="bi bi-plus-lg text-primary"></i> Add subcategory</div>
+  <div class="card-body">
+    <form method="post" action="{% url 'core:subcategory_create' %}" class="row g-2 align-items-end">
+      {% csrf_token %}
+      <div class="col-12 col-md-5">{{ sub_form.category.label_tag }}{{ sub_form.category }}</div>
+      <div class="col-12 col-md-5">{{ sub_form.name.label_tag }}{{ sub_form.name }}</div>
+      <div class="col-12 col-md-2"><button class="btn btn-primary w-100" type="submit">Add</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

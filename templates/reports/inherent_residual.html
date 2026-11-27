@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load app_extras l10n %}
+
+{% block title %}Inherent vs residual analysis{% endblock %}
+{% block page_title %}Inherent vs residual analysis{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-bar-chart text-primary"></i> Open risks by rating — inherent vs residual</div>
+      <div class="card-body chart-box"><canvas id="irChart" height="240"></canvas></div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-table text-primary"></i> Rating distribution</div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Rating</th><th class="text-center">Inherent</th><th class="text-center">Residual</th><th class="text-center">Change</th></tr></thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td><span class="{{ row.rating|badge_class }}">{{ row.rating }}</span></td>
+              <td class="text-center">{{ row.inherent }}</td>
+              <td class="text-center">{{ row.residual }}</td>
+              <td class="text-center fw-semibold {% if row.delta < 0 %}text-success{% elif row.delta > 0 %}text-danger{% endif %}">
+                {% if row.delta %}{{ row.delta|add:"0"|unlocalize }}{% else %}±0{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body border-top text-sm text-muted">
+        Controls have reduced the residual rating of <strong>{{ improved }}</strong> rating bands. The chart and table
+        cover all risks that are not closed.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-shield-check text-primary"></i> Most effectively mitigated risks</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>ID</th><th>Title</th><th>Owner</th><th class="text-center">Inherent</th><th class="text-center">Residual</th><th class="text-center">Reduction</th></tr></thead>
+      <tbody>
+        {% for risk in mitigated %}
+        <tr>
+          <td class="fw-semibold">{{ risk.risk_id }}</td>
+          <td><a href="{% url 'risks:detail' risk.pk %}">{{ risk.title|truncatechars:56 }}</a></td>
+          <td class="text-sm">{{ risk.owner.get_username }}</td>
+          <td class="text-center">{{ risk.inherent_score }}</td>
+          <td class="text-center">{{ risk.residual_score }}</td>
+          <td class="text-center fw-semibold text-success">−{{ risk.delta }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty-state"><i class="bi bi-inbox"></i>No risks currently show a residual reduction</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  new Chart(document.getElementById("irChart"), {
+    type: "bar",
+    data: {
+      labels: {{ labels|safe_json }},
+      datasets: [
+        { label: "Inherent", data: {{ inherent|safe_json }}, backgroundColor: "#94a3b8", borderRadius: 5 },
+        { label: "Residual", data: {{ residual|safe_json }}, backgroundColor: "#2563eb", borderRadius: 5 },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, usePointStyle: true } } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+    },
+  });
+</script>
+{% endblock %}

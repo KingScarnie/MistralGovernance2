@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-lg-7">{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}</div>
+            <div class="col-12 col-lg-5">{{ form.asset_type.label_tag }}{{ form.asset_type }}{{ form.asset_type.errors }}</div>
+            <div class="col-12">{{ form.description.label_tag }}{{ form.description }}{{ form.description.errors }}</div>
+            <div class="col-12 col-lg-6">{{ form.business_owner.label_tag }}{{ form.business_owner }}{{ form.business_owner.errors }}</div>
+            <div class="col-12 col-lg-6">{{ form.technical_owner.label_tag }}{{ form.technical_owner }}{{ form.technical_owner.errors }}</div>
+            <div class="col-12 col-lg-6">{{ form.supplier.label_tag }}{{ form.supplier }}{{ form.supplier.errors }}</div>
+            <div class="col-6 col-lg-3">{{ form.criticality.label_tag }}{{ form.criticality }}{{ form.criticality.errors }}</div>
+            <div class="col-6 col-lg-3">{{ form.lifecycle_status.label_tag }}{{ form.lifecycle_status }}{{ form.lifecycle_status.errors }}</div>
+            <div class="col-12">{{ form.dependencies.label_tag }}{{ form.dependencies }}{{ form.dependencies.errors }}</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Save</button>
+            <a class="btn btn-outline-secondary" href="{% url 'assets:list' %}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

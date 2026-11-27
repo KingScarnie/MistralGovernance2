@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end" data-auto-submit>
+      <div class="col-6 col-md-4">
+        <label class="form-label">Record type</label>
+        <select class="form-select form-select-sm" name="model">
+          <option value="">All</option>
+          {% for name in model_names %}
+          <option value="{{ name }}" {% if name == selected_model %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label">Action</label>
+        <select class="form-select form-select-sm" name="action">
+          <option value="">All</option>
+          <option value="create" {% if selected_action == 'create' %}selected{% endif %}>Created</option>
+          <option value="update" {% if selected_action == 'update' %}selected{% endif %}>Updated</option>
+          <option value="delete" {% if selected_action == 'delete' %}selected{% endif %}>Deleted</option>
+        </select>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Timestamp</th><th>User</th><th>Record</th><th>Action</th><th>Changes</th></tr></thead>
+      <tbody>
+        {% for entry in entries %}
+        <tr>
+          <td class="text-nowrap text-sm">{{ entry.timestamp|date:"d M Y H:i" }}</td>
+          <td class="text-sm">{{ entry.user.get_username|default:"system" }}</td>
+          <td class="text-sm"><strong>{{ entry.model_name }}</strong> {{ entry.object_repr|truncatechars:40 }}</td>
+          <td><span class="chip">{{ entry.get_action_display }}</span></td>
+          <td class="text-sm text-muted">
+            {% for field, values in entry.changes_json.items %}
+            <span class="d-block">{{ field }}: “{{ values.0 }}” → “{{ values.1 }}”</span>
+            {% empty %}—{% endfor %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty-state"><i class="bi bi-clock-history"></i>No audit entries recorded</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

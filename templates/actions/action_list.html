@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load app_extras %}
+
+{% block title %}Remediation Actions{% endblock %}
+{% block page_title %}Remediation Actions{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div class="text-muted text-sm me-auto">
+    {{ total_count }} action{{ total_count|pluralize }}
+    {% if overdue_count %}<span class="overdue-chip ms-2">{{ overdue_count }} overdue</span>{% endif %}
+  </div>
+  <label class="chip mb-0"><input type="checkbox" class="form-check-input me-1 mt-0" {% if request.GET.overdue == '1' %}checked{% endif %}
+    onchange="window.location='{% url 'actions:list' %}{% if request.GET.overdue != '1' %}?overdue=1{% endif %}'">Overdue only</label>
+  <a class="btn btn-primary btn-sm" href="{% url 'actions:create' %}"><i class="bi bi-plus-lg me-1"></i>Create action</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body filter-bar py-2">
+    <form method="get" class="row g-2 align-items-end" data-auto-submit>
+      <div class="col-12 col-md-3">
+        <label class="form-label">Search</label>
+        <input class="form-control form-control-sm" type="search" name="q" value="{{ request.GET.q }}" placeholder="Action, risk ID or title">
+      </div>
+      <div class="col-4 col-md-2">
+        <label class="form-label">Status</label>
+        <select class="form-select form-select-sm" name="status">
+          <option value="">All</option>
+          {% for value, label in statuses %}
+          <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-4 col-md-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select form-select-sm" name="priority">
+          <option value="">All</option>
+          {% for value, label in priorities %}
+          <option value="{{ value }}" {% if request.GET.priority == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-4 col-md-2">
+        <label class="form-label">Owner</label>
+        <select class="form-select form-select-sm" name="owner">
+          <option value="">All</option>
+          {% for u in owners %}
+          <option value="{{ u.pk }}" {% if request.GET.owner == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.get_username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Action</th><th>Related risk</th><th>Owner</th><th>Priority</th><th>Status</th><th>Due date</th><th>Progress</th><th></th></tr></thead>
+      <tbody>
+        {% for action in actions %}
+        <tr {% if action.is_overdue %}style="background:#fff7f7;"{% endif %}>
+          <td>
+            <span class="fw-semibold text-sm d-block">{{ action.description|truncatechars:56 }}</span>
+            <small class="text-muted">{{ action.action_id }}</small>
+          </td>
+          <td class="text-sm"><a href="{% url 'risks:detail' action.risk.pk %}">{{ action.risk.risk_id }}</a></td>
+          <td class="text-sm">{{ action.owner.get_username }}</td>
+          <td><span class="{{ action.priority|priority_class }}">{{ action.priority }}</span></td>
+          <td><span class="{{ action.status|status_class }}">{{ action.status }}</span></td>
+          <td class="text-sm text-nowrap">{{ action.due_date|date:"d M Y"|default:"—" }}
+            {% if action.is_overdue %}<span class="overdue-chip">Overdue</span>{% endif %}</td>
+          <td style="min-width:86px">
+            <div class="progress"><div class="progress-bar {{ action.is_overdue|yesno:'bg-danger,bg-primary' }}" style="width:{{ action.progress }}%"></div></div>
+            <small class="text-muted">{{ action.progress }}%</small>
+          </td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'actions:edit' action.pk %}"><i class="bi bi-pencil"></i></a>
+            {% if user.is_administrator %}
+            <form method="post" action="{% url 'actions:delete' action.pk %}" class="d-inline" onsubmit="return confirm('Delete action {{ action.action_id }}?');">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty-state"><i class="bi bi-check2-circle"></i>No remediation actions found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="card-body d-flex align-items-center py-2 border-top">
+    <span class="text-muted text-sm me-auto">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <ul class="pagination pagination-sm mb-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{% querystring request page=page_obj.previous_page_number %}">Previous</a></li>{% endif %}
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{% querystring request page=page_obj.next_page_number %}">Next</a></li>{% endif %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

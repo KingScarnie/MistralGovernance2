@@ -54,7 +54,7 @@ cp .env.example .env          # edit DJANGO_SECRET_KEY and passwords
 docker compose up -d --build
 ```
 
-Open **http://localhost:8000**. On first start the entrypoint runs migrations, collects static files
+Open **http://localhost:8002**. On first start the entrypoint runs migrations, collects static files
 and seeds realistic demonstration data (30 risks, 12 categories, 16 controls, 16 actions, 6 users).
 
 ### Default demonstration accounts
@@ -91,6 +91,7 @@ All configuration is environment-based (see `.env.example`):
 | `SEED_DEMO` | Seed demonstration data on container start (`true`/`false`) |
 | `VENDOR_LOCAL` | `true` to serve Bootstrap/Chart.js/HTMX from `static/vendor` instead of the CDN (air-gapped hosts: download the files into `static/vendor/{bootstrap,chartjs,htmx}`) |
 | `GUNICORN_WORKERS` | Worker count (default 3) |
+| `APP_PORT` | Port exposed on the Docker host (default 8002) |
 
 ## Database backup & restore
 

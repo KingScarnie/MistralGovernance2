@@ -4,7 +4,7 @@ services:
     container_name: itops-governance
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "${APP_PORT:-8002}:8000"
     env_file:
       - .env
     environment:
